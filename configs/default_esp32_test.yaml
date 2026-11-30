@@ -1,0 +1,94 @@
+session_name: ESP32_Generic_PowerTest
+firmware_version: v1.0.0_baseline
+rounds: 2
+inter_round_delay_s: 1.0
+output_dir: results
+use_mock_device: false
+device_serial_filter: ""
+
+sampling:
+  mode: stream
+  sample_rate: 100000
+  downsample_hz: 1000
+  stats_rate_hz: 10.0
+  current_range: auto
+  voltage_range: 15 V
+  sensor_power_on: true
+  save_jls: true
+
+serial:
+  enabled: true
+  port: AUTO
+  baudrate: 115200
+  bytesize: 8
+  stopbits: 1.0
+  parity: N
+  reset_before_round: false
+  boot_wait_s: 2.0
+  line_ending: "\r\n"
+
+stages:
+  - name: Active_Idle
+    description: CPU 空闲运行示例阶段
+    uart_cmd: power_mode idle
+    start_trigger: uart_regex
+    start_uart_regex: "STAGE_START"
+    start_timeout_s: 5.0
+    settle_time_s: 0.5
+    duration_s: 3.0
+    stop_trigger: duration
+    stop_uart_regex: ""
+    expected_avg_mA: 30.0
+    tolerance_pct: 20.0
+
+  - name: Active_Busy
+    description: CPU 满载计算示例阶段
+    uart_cmd: power_mode active
+    start_trigger: uart_regex
+    start_uart_regex: "STAGE_START"
+    start_timeout_s: 5.0
+    settle_time_s: 0.5
+    duration_s: 3.0
+    stop_trigger: duration
+    stop_uart_regex: ""
+    expected_avg_mA: 65.0
+    tolerance_pct: 20.0
+
+  - name: WiFi_TX_Burst
+    description: Wi-Fi 射频发射示例阶段
+    uart_cmd: power_mode wifi_tx
+    start_trigger: uart_regex
+    start_uart_regex: "STAGE_START"
+    start_timeout_s: 5.0
+    settle_time_s: 0.5
+    duration_s: 3.0
+    stop_trigger: duration
+    stop_uart_regex: ""
+    expected_avg_mA: 120.0
+    tolerance_pct: 20.0
+
+  - name: Light_Sleep
+    description: Light Sleep 低功耗示例阶段
+    uart_cmd: power_mode light_sleep
+    start_trigger: uart_regex
+    start_uart_regex: "STAGE_START"
+    start_timeout_s: 5.0
+    settle_time_s: 0.5
+    duration_s: 3.0
+    stop_trigger: duration
+    stop_uart_regex: ""
+    expected_avg_mA: 0.85
+    tolerance_pct: 25.0
+
+  - name: Deep_Sleep
+    description: Deep Sleep 极低功耗示例阶段
+    uart_cmd: power_mode deep_sleep
+    start_trigger: uart_regex
+    start_uart_regex: "STAGE_START"
+    start_timeout_s: 5.0
+    settle_time_s: 0.5
+    duration_s: 3.0
+    stop_trigger: duration
+    stop_uart_regex: ""
+    expected_avg_mA: 0.02
+    tolerance_pct: 30.0

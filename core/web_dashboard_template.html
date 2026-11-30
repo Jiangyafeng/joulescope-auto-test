@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>__PAGE_TITLE__</title>
+<style>
+:root, [data-theme="light"]{
+  --bench:#f2f2f7; --sheet:#ffffff; --ink:#000000; --muted:#8e8e93;
+  --line:rgba(60,60,67,.18); --seg:rgba(118,118,128,.16);
+  --blue:#007aff; --waiti:#34c759; --busy:#ff9500; --sleep:#007aff;
+  --hi:rgba(0,122,255,.10); --focus:#007aff;
+  --elev:0 10px 30px rgba(0,0,0,.12);
+  --ma-bg:#e8f1ff; --head-bg:#ffffff;
+}
+[data-theme="dark"]{
+  --bench:#000000; --sheet:#1c1c1e; --ink:#ffffff; --muted:#8e8e93;
+  --line:rgba(84,84,88,.65); --seg:rgba(118,118,128,.32);
+  --blue:#0a84ff; --waiti:#30d158; --busy:#ff9f0a; --sleep:#0a84ff;
+  --hi:rgba(10,132,255,.22); --focus:#0a84ff;
+  --elev:0 12px 36px rgba(0,0,0,.45);
+  --ma-bg:#243552; --head-bg:#1c1c1e;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bench);color:var(--ink)}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Noto Sans SC",sans-serif;font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased}
+button,select{font:inherit;color:inherit}
+button:focus-visible,select:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.page{width:100%;padding:14px 28px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.brand{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+h1{margin:0;font-size:22px;font-weight:700;letter-spacing:-.02em}
+.pick{display:inline-flex;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.pick select{color:var(--ink);background:var(--seg);border:0;border-radius:9px;padding:6px 28px 6px 10px;cursor:pointer}
+.theme{border:0;background:transparent;color:var(--blue);font-weight:600;padding:4px 2px;cursor:pointer;font-size:13px}
+.sheet{background:var(--sheet);border-radius:16px;padding:14px 16px 16px;margin-bottom:14px}
+.filters{display:flex;flex-wrap:wrap;gap:14px 28px;margin-top:8px}
+.group{display:flex;flex-direction:column;gap:6px}
+.group span{font-size:13px;color:var(--muted)}
+.segs,.seg{display:inline-flex;background:var(--seg);border-radius:9px;padding:2px;gap:1px;flex-wrap:wrap}
+.segs button,.seg button{border:0;background:transparent;border-radius:7px;padding:5px 11px;cursor:pointer;color:var(--ink);font-size:13px;font-weight:500}
+.segs button.on,.seg button.on{background:var(--sheet);box-shadow:0 1px 2px rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.06)}
+.chart-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px;flex-wrap:wrap}
+.chart-head h2{margin:0;font-size:20px;font-weight:650;letter-spacing:-.02em}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.tools .text{border:0;background:transparent;color:var(--blue);font-weight:600;font-size:15px;padding:6px 8px;cursor:pointer;border-radius:8px}
+.tools .text:hover{background:var(--hi)}
+.note{margin:8px 0 0;color:var(--muted);font-size:13px}
+.legend{background:var(--sheet);border-radius:16px;margin-bottom:14px}
+.legend>summary{list-style:none;cursor:pointer;padding:12px 16px;font-size:14px;font-weight:650;color:var(--blue)}
+.legend>summary::-webkit-details-marker{display:none}
+.legend-body{padding:0 16px 14px;border-top:1px solid var(--line)}
+.legend-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 28px;margin-top:12px}
+.legend-grid h3{margin:0 0 6px;font-size:13px;font-weight:650;color:var(--muted)}
+.legend-grid p{margin:0 0 4px;font-size:13px;color:var(--muted)}
+.legend-grid b{color:var(--ink);font-weight:650}
+.plot-frame{width:100%;min-height:240px;overflow:auto;border-radius:12px}
+svg.chart{display:block;width:100%}
+.bar-hit{cursor:pointer}
+.bar-hit:hover rect{opacity:.82}
+.tabs{display:inline-flex;background:var(--seg);border-radius:9px;padding:2px}
+.tabs button{border:0;background:transparent;border-radius:7px;padding:6px 14px;cursor:pointer;font-size:14px;font-weight:600}
+.tabs button.on{background:var(--sheet);box-shadow:0 1px 2px rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.06)}
+.tabs .badge{display:inline-block;min-width:1.2em;margin-left:6px;padding:0 6px;border-radius:999px;background:var(--blue);color:#fff;font-size:11px;font-weight:700;line-height:1.6}
+.tabs .badge:empty{display:none}
+.tab-pane[hidden]{display:none!important}
+.scroll{overflow:auto;max-height:70vh;border-radius:12px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;vertical-align:middle}
+th{font-weight:500;color:var(--muted);font-size:12px;position:sticky;top:0;background:var(--head-bg);z-index:2}
+tr.sel td{background:var(--hi)}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:rgba(0,122,255,.06)}
+th.ma,td.ma{font-weight:700;background:var(--ma-bg)}
+th.ma{z-index:3}
+.delta.neg{color:var(--waiti);font-weight:650}
+.delta.pos{color:var(--busy);font-weight:650}
+.wave-wrap{margin-top:12px}
+.wave-wrap h3{margin:0 0 6px;font-size:15px}
+.wave-svg{width:100%;height:180px;display:block}
+.stats-group{margin-top:16px}
+.stats-group h3{margin:0;font-size:15px}
+.stats-group .lede{margin:2px 0 6px;color:var(--muted);font-size:12px}
+.diff-empty{margin:18px 0;color:var(--muted)}
+@media (max-width:720px){.page{padding:12px 14px 32px} h1{font-size:20px}}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <div class="brand">
+      <h1 id="pageTitle">ESP32 Power Statistics</h1>
+      <label class="pick" for="datasetSelect">数据集
+        <select id="datasetSelect"></select>
+      </label>
+    </div>
+    <button type="button" class="theme" id="themeBtn">切换深色</button>
+  </header>
+  <details class="legend" open>
+    <summary>标签说明</summary>
+    <div class="legend-body">
+      <div class="legend-grid">
+        <section>
+          <h3>运行形态</h3>
+          <p><b>IDLE / WAIT</b> 空闲待机模式。</p>
+          <p><b>ACTIVE 100%</b> 高负载计算 / 访存模式。</p>
+          <p><b>Light / Deep Sleep</b> 轻度 / 深度休眠低功耗模式。</p>
+        </section>
+        <section>
+          <h3>怎么看</h3>
+          <p>柱状图按平均电流排序，点柱条或表格行查看阶段波形。</p>
+          <p>勾选至少两行做差分：第一行是基准 A。</p>
+          <p>备注保存在浏览器本地，刷新后仍保留。</p>
+        </section>
+      </div>
+    </div>
+  </details>
+
+  <div class="sheet">
+    <div class="chart-head">
+      <h2>电流</h2>
+      <div class="tools">
+        <div class="seg" id="sortSeg">
+          <button type="button" data-sort="data">数据序</button>
+          <button type="button" data-sort="ma_asc">电流↑</button>
+          <button type="button" data-sort="ma_desc" class="on">电流↓</button>
+          <button type="button" data-sort="mhz">频率</button>
+          <button type="button" data-sort="mode">模式</button>
+        </div>
+        <div class="seg">
+          <button type="button" id="scaleLinear" class="on">线性</button>
+          <button type="button" id="scaleLog">对数</button>
+        </div>
+      </div>
+    </div>
+    <div class="filters" id="chartFilters"></div>
+    <div class="plot-frame" id="plot"></div>
+    <p class="note" id="chartNote"></p>
+  </div>
+
+  <div class="sheet">
+    <div class="chart-head">
+      <div class="tabs" id="dataTabs">
+        <button type="button" data-tab="table" class="on">全部组合</button>
+        <button type="button" data-tab="diff">差分<span class="badge" id="diffBadge"></span></button>
+        <button type="button" data-tab="wave">波形</button>
+      </div>
+      <div class="tools" id="diffTools" hidden>
+        <button type="button" class="text" id="diffClear">清除选择</button>
+      </div>
+    </div>
+    <div class="tab-pane" id="tabTable">
+      <div class="filters" id="tableFilters"></div>
+      <p class="note" id="tableHint"></p>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th></th><th>#</th><th>模式</th><th>形态</th><th>MHz</th><th>CPU源</th>
+              <th>Flash</th><th>Tick</th>
+              <th class="ma">电流</th><th>P95</th><th>最大</th><th>最小</th><th>备注</th>
+            </tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="tab-pane" id="tabDiff" hidden>
+      <p class="diff-empty" id="diffEmpty">在「全部组合」中勾选至少两行：第一行为基准 A，其余为对比项。</p>
+      <div id="diffContent" hidden>
+        <p class="note" id="diffSummary"></p>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>项</th><th>标签</th><th class="ma">电流</th><th>Δ vs A</th><th>Δ%</th></tr></thead>
+            <tbody id="diffBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="tab-pane" id="tabWave" hidden>
+      <div class="wave-wrap" id="waveBox"><p class="note">点选表格或柱状图中的一行查看该阶段 3 s 电流波形。</p></div>
+    </div>
+  </div>
+
+  <div class="sheet">
+    <div class="chart-head"><h2>差分功耗项</h2></div>
+    <p class="note">Δ = 有该项 − 去掉该项。近零差分已省略。</p>
+    <div id="statsBody"></div>
+  </div>
+</div>
+<script id="power-data" type="application/json">__POWER_DATA_PAYLOAD__</script>
+<script>
+const PACK = JSON.parse(document.getElementById("power-data").textContent);
+const DATASETS = PACK.datasets || [];
+let currentId = DATASETS[0] ? DATASETS[0].id : "";
+let rows = [];
+const chartCtl = {mhz:"all", mode:"all", cores:"all", sort:"ma_desc", scale:"linear"};
+const tableCtl = {mhz:"all", mode:"all", cores:"all"};
+const selected = [];
+let focusId = "";
+const NOTES_KEY = "esp32-power-notes";
+let notes = {};
+try{ notes = JSON.parse(localStorage.getItem(NOTES_KEY) || "{}"); }catch(_e){ notes = {}; }
+
+const MODE_LABEL = {
+  deep_sleep:"Deep Sleep", light_sleep:"Light Sleep",
+  waiti:"IDLE / WAIT", c0_data:"C0 DATA", c1_data:"C1 DATA", busy:"ACTIVE 100%", custom:"自定义"
+};
+const MODE_RANK = {deep_sleep:0, light_sleep:1, waiti:2, c0_data:3, c1_data:4, busy:5, custom:6};
+
+function currentDataset(){ return DATASETS.find(d => d.id===currentId) || DATASETS[0]; }
+function noteOf(r){ return Object.prototype.hasOwnProperty.call(notes, r.id) ? notes[r.id] : (r.note||""); }
+function persistNote(id, text){ notes[id]=text; localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); }
+function fmt(ma){ return ma < 1 ? (ma*1000).toFixed(1)+" µA" : ma.toFixed(2)+" mA"; }
+function fmtDelta(d){
+  const abs = Math.abs(d);
+  return (d>0?"+":d<0?"−":"") + (abs < 1 ? (abs*1000).toFixed(1)+" µA" : abs.toFixed(3)+" mA");
+}
+function label(r){
+  const bits = [r.cores_label || "", r.mode_label || MODE_LABEL[r.mode] || r.mode, r.mhz!=null ? r.mhz+" MHz" : "", r.cpu_src||""];
+  return bits.filter(Boolean).join(" · ");
+}
+function colorOf(r){
+  const cs = getComputedStyle(document.documentElement);
+  if(r.mode==="waiti") return cs.getPropertyValue("--waiti").trim();
+  if(r.mode==="busy" || r.mode==="coremark" || r.mode==="cm_pie") return cs.getPropertyValue("--busy").trim();
+  return cs.getPropertyValue("--sleep").trim();
+}
+function match(r, ctl){
+  if(ctl.mhz!=="all" && String(r.mhz)!==ctl.mhz) return false;
+  if(ctl.mode!=="all" && r.mode!==ctl.mode) return false;
+  if(ctl.cores!=="all" && r.cores!==ctl.cores) return false;
+  return true;
+}
+function sortRows(list, key){
+  const out = list.slice();
+  if(key==="ma_asc") out.sort((a,b)=>a.ma-b.ma);
+  else if(key==="ma_desc") out.sort((a,b)=>b.ma-a.ma);
+  else if(key==="mhz") out.sort((a,b)=>(a.mhz||0)-(b.mhz||0) || (MODE_RANK[a.mode]??9)-(MODE_RANK[b.mode]??9));
+  else if(key==="mode") out.sort((a,b)=>(MODE_RANK[a.mode]??9)-(MODE_RANK[b.mode]??9) || (a.mhz||0)-(b.mhz||0));
+  else out.sort((a,b)=>a.idx-b.idx);
+  return out;
+}
+function chartRows(){ return sortRows(rows.filter(r=>match(r, chartCtl)), chartCtl.sort); }
+function tableRows(){ return sortRows(rows.filter(r=>match(r, tableCtl)), "data"); }
+function uniq(arr){ return [...new Set(arr)]; }
+
+function filterSpec(){
+  const mhz = [["all","全部"]].concat(uniq(rows.map(r=>r.mhz).filter(v=>v!=null)).sort((a,b)=>b-a).map(v=>[String(v), String(v)]));
+  const modes = [["all","全部"]].concat(uniq(rows.map(r=>r.mode)).map(v=>[v, MODE_LABEL[v]||v]));
+  const cores = [["all","全部"]].concat(uniq(rows.map(r=>r.cores)).map(v=>{
+    const hit = rows.find(r=>r.cores===v);
+    return [v, hit ? hit.cores_label : v];
+  }));
+  return [
+    {id:"mhz", label:"频率", options:mhz},
+    {id:"mode", label:"模式", options:modes},
+    {id:"cores", label:"核", options:cores},
+  ];
+}
+function buildFilters(rootId, ctl, onChange){
+  const root = document.getElementById(rootId);
+  root.innerHTML = filterSpec().map(f=>{
+    const btns = f.options.map(([v,t])=>`<button type="button" data-k="${f.id}" data-v="${v}" class="${ctl[f.id]===v?"on":""}">${t}</button>`).join("");
+    return `<div class="group"><span>${f.label}</span><div class="segs">${btns}</div></div>`;
+  }).join("");
+  root.querySelectorAll("button").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      ctl[btn.dataset.k] = btn.dataset.v;
+      buildFilters(rootId, ctl, onChange);
+      onChange();
+    });
+  });
+}
+
+function renderChart(){
+  const host = document.getElementById("plot");
+  const list = chartRows();
+  const note = document.getElementById("chartNote");
+  if(!list.length){
+    host.innerHTML = '<p class="note">这个筛选下没有测量点。</p>';
+    note.textContent = "";
+    return;
+  }
+  const c = getComputedStyle(document.documentElement);
+  const ink = c.getPropertyValue("--ink").trim();
+  const muted = c.getPropertyValue("--muted").trim();
+  const line = c.getPropertyValue("--line").trim();
+  const rowH = 42, top = 12, left = 8, right = 28, bottom = 36;
+  const width = Math.max(860, host.clientWidth || 1100);
+  const height = top + list.length*rowH + bottom;
+  const labelW = 430;
+  const plotL = left + labelW;
+  const plotW = width - plotL - right;
+  const values = list.map(r => chartCtl.scale==="log" ? Math.log10(Math.max(r.ma*1000, 1)) : r.ma);
+  const maxV = Math.max(...values, chartCtl.scale==="log" ? 1 : 1) * 1.08;
+  const yOf = i => top + i*rowH + rowH/2;
+  const xOf = v => plotL + (v/maxV)*plotW;
+  let ticks = "";
+  const nTick = 5;
+  for(let i=0;i<=nTick;i++){
+    const v = maxV * i / nTick;
+    const x = xOf(v);
+    const shown = chartCtl.scale==="log" ? Math.pow(10, v) : v;
+    const txt = chartCtl.scale==="log" ? (shown>=1000 ? (shown/1000).toFixed(0)+" mA" : shown.toFixed(0)+" µA") : shown.toFixed(0);
+    ticks += `<line x1="${x}" y1="${top}" x2="${x}" y2="${height-bottom}" stroke="${line}"/>`;
+    ticks += `<text x="${x}" y="${height-14}" fill="${muted}" font-size="12" text-anchor="middle">${txt}</text>`;
+  }
+  const bars = list.map((r,i)=>{
+    const v = values[i];
+    const y = top + i*rowH + 10;
+    const w = Math.max(2, xOf(v)-plotL);
+    const name = label(r);
+    return `<g class="bar-hit" data-id="${r.id}">
+      <text x="${left}" y="${yOf(i)+4}" fill="${ink}" font-size="13" font-weight="650">${name}</text>
+      <rect x="${plotL}" y="${y}" width="${w}" height="22" rx="4" fill="${colorOf(r)}"/>
+      <text x="${plotL+w-8}" y="${y+15}" fill="#fff" font-size="12" font-weight="700" text-anchor="end">${fmt(r.ma)}</text>
+    </g>`;
+  }).join("");
+  host.innerHTML = `<svg class="chart" viewBox="0 0 ${width} ${height}" width="100%" height="${height}">${ticks}${bars}</svg>`;
+  host.querySelectorAll(".bar-hit").forEach(g=>{
+    g.addEventListener("click", ()=>{ focusId = g.dataset.id; setTab("wave"); renderWave(); });
+  });
+  const ds = currentDataset();
+  note.textContent = `${ds.device} · ${ds.sample_rate_hz.toLocaleString()} Hz · ${list.length} / ${rows.length} 项 · 点柱条查看波形`;
+  document.querySelectorAll("#sortSeg button").forEach(b=>b.classList.toggle("on", b.dataset.sort===chartCtl.sort));
+  document.getElementById("scaleLinear").classList.toggle("on", chartCtl.scale==="linear");
+  document.getElementById("scaleLog").classList.toggle("on", chartCtl.scale==="log");
+}
+
+function esc(s){
+  return String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+}
+function onOff(v){ return Number(v)===1 ? "on" : "off"; }
+function renderTable(){
+  const tb = document.getElementById("tbody");
+  const visible = tableRows();
+  for(let i=selected.length-1;i>=0;i--){
+    if(!visible.some(r=>r.id===selected[i])) selected.splice(i,1);
+  }
+  tb.innerHTML = visible.map(r=>{
+    const on = selected.includes(r.id);
+    return `<tr class="${on?"sel":""}" data-id="${esc(r.id)}">
+      <td><input type="checkbox" ${on?"checked":""} aria-label="选择差分"></td>
+      <td>${r.idx}</td>
+      <td>${esc(r.mode_label)}</td>
+      <td>${esc(r.cores_label)}</td>
+      <td>${r.mhz??"—"}</td>
+      <td>${esc(r.cpu_src||"—")}</td>
+      <td>${r.flash_mhz??80} MHz</td>
+      <td>${esc(r.tick||"—")}</td>
+      <td class="ma">${fmt(r.ma)}</td>
+      <td>${r.p95_ma.toFixed(2)}</td>
+      <td>${r.max_ma.toFixed(2)}</td>
+      <td>${r.min_ma.toFixed(2)}</td>
+      <td><input class="note" data-id="${esc(r.id)}" value="${esc(noteOf(r))}" placeholder="写备注…" style="border:0;background:transparent;color:inherit;width:12em"></td>
+    </tr>`;
+  }).join("");
+  tb.querySelectorAll("tr").forEach(tr=>{
+    tr.addEventListener("click", ev=>{
+      if(ev.target.closest("input")) return;
+      focusId = tr.dataset.id;
+      setTab("wave");
+      renderWave();
+    });
+    const cb = tr.querySelector('input[type="checkbox"]');
+    cb.addEventListener("click", ev=>{
+      ev.stopPropagation();
+      const id = tr.dataset.id;
+      const i = selected.indexOf(id);
+      if(i>=0) selected.splice(i,1); else selected.push(id);
+      renderTable();
+      renderDiff();
+    });
+    const note = tr.querySelector(".note");
+    note.addEventListener("click", ev=>ev.stopPropagation());
+    note.addEventListener("change", ()=>persistNote(note.dataset.id, note.value));
+  });
+  document.getElementById("tableHint").textContent =
+    `显示 ${visible.length} / ${rows.length}` + (selected.length ? ` · 已选 ${selected.length}（首行为基准 A）` : " · 勾选行加入差分，点行看波形");
+  document.getElementById("diffBadge").textContent = selected.length ? String(selected.length) : "";
+}
+
+function renderDiff(){
+  const empty = document.getElementById("diffEmpty");
+  const content = document.getElementById("diffContent");
+  const body = document.getElementById("diffBody");
+  document.getElementById("diffTools").hidden = selected.length===0;
+  if(selected.length<2){
+    empty.hidden = false;
+    content.hidden = true;
+    empty.textContent = selected.length===1
+      ? "已选基准 A。再勾选至少一行作为对比。"
+      : "在「全部组合」中勾选至少两行：第一行为基准 A，其余为对比项。";
+    return;
+  }
+  const picked = selected.map(id=>rows.find(r=>r.id===id)).filter(Boolean);
+  const base = picked[0];
+  empty.hidden = true;
+  content.hidden = false;
+  document.getElementById("diffSummary").textContent = `基准 A = ${fmt(base.ma)} · Δ = 对比 − A`;
+  body.innerHTML = picked.map((r,i)=>{
+    if(i===0) return `<tr class="sel"><td>A</td><td>${esc(label(r))}</td><td class="ma">${fmt(r.ma)}</td><td>—</td><td>—</td></tr>`;
+    const d = r.ma - base.ma;
+    const pct = base.ma ? d/base.ma*100 : 0;
+    const cls = d>0?"pos":d<0?"neg":"";
+    const tag = picked.length===2 ? "B" : "S"+i;
+    return `<tr><td>${tag}</td><td>${esc(label(r))}</td><td class="ma">${fmt(r.ma)}</td>
+      <td><span class="delta ${cls}">${fmtDelta(d)}</span></td>
+      <td><span class="delta ${cls}">${pct>=0?"+":""}${pct.toFixed(1)}%</span></td></tr>`;
+  }).join("");
+}
+
+function renderWave(){
+  const box = document.getElementById("waveBox");
+  const r = rows.find(x=>x.id===focusId) || chartRows()[0];
+  if(!r){ box.innerHTML = '<p class="note">没有可显示的波形。</p>'; return; }
+  focusId = r.id;
+  const curve = r.curve || [];
+  if(!curve.length){ box.innerHTML = `<h3>${esc(label(r))}</h3><p class="note">该阶段没有时序点。</p>`; return; }
+  const w = 980, h = 180, pad = 36;
+  const ys = curve.map(p=>p[1]);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const span = Math.max(0.2, maxY-minY);
+  const x0 = curve[0][0], x1 = curve[curve.length-1][0] || 1;
+  const X = t => pad + ((t-x0)/Math.max(0.001, x1-x0))*(w-pad*2);
+  const Y = v => 12 + (1-(v-minY)/span)*(h-40);
+  const d = curve.map((p,i)=>`${i?"L":"M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(" ");
+  const avgY = Y(r.ma);
+  box.innerHTML = `<h3>${esc(r.stage_name)} · ${fmt(r.ma)}</h3>
+    <p class="note">${esc(r.uart_cmd)} · ${r.duration_s}s · ${r.sample_count.toLocaleString()} 点 · P95 ${r.p95_ma.toFixed(2)} mA · std ${r.std_ma.toFixed(3)} mA</p>
+    <svg class="wave-svg" viewBox="0 0 ${w} ${h}">
+      <line x1="${pad}" y1="${avgY}" x2="${w-pad}" y2="${avgY}" stroke="#8e8e93" stroke-dasharray="4 4"/>
+      <path d="${d}" fill="none" stroke="#007aff" stroke-width="1.6"/>
+      <text x="${pad}" y="${h-8}" fill="#8e8e93" font-size="12">0 s</text>
+      <text x="${w-pad}" y="${h-8}" fill="#8e8e93" font-size="12" text-anchor="end">${x1.toFixed(1)} s</text>
+      <text x="4" y="16" fill="#8e8e93" font-size="12">${maxY.toFixed(1)}</text>
+      <text x="4" y="${h-28}" fill="#8e8e93" font-size="12">${minY.toFixed(1)} mA</text>
+    </svg>`;
+}
+
+function findRow(mhz, mode){
+  return rows.find(r => Number(r.mhz)===mhz && r.mode===mode) || null;
+}
+function renderStats(){
+  const body = document.getElementById("statsBody");
+  const groups = [];
+  function addGroup(title, lede){ const g={title, lede, items:[]}; groups.push(g); return g; }
+  function add(g, scene, fromName, toName, base, treat){
+    if(!base || !treat) return;
+    const delta = treat.ma - base.ma;
+    if(Math.abs(delta) < 0.15) return;
+    g.items.push({scene, fromName, toName, fromMa:base.ma, toMa:treat.ma, delta});
+  }
+  const core = addGroup("单核负载", "相对同频 IDLE / WAIT。");
+  const both = addGroup("满载运行", "相对同频 IDLE / WAIT。");
+  for(const mhz of [40,80,160,240]){
+    const w = findRow(mhz, "waiti");
+    add(core, mhz+" MHz", "IDLE", "Core 0 data", w, findRow(mhz, "c0_data"));
+    add(core, mhz+" MHz", "IDLE", "Core 1 data", w, findRow(mhz, "c1_data"));
+    add(both, mhz+" MHz", "IDLE", "ACTIVE", w, findRow(mhz, "busy"));
+  }
+  const freq = addGroup("频率台阶 · IDLE / WAIT", "相邻频率的静态电流差。");
+  const ladder = [40,80,160,240];
+  for(let i=1;i<ladder.length;i++){
+    add(freq, ladder[i-1]+" → "+ladder[i], ladder[i-1]+" MHz", ladder[i]+" MHz", findRow(ladder[i-1],"waiti"), findRow(ladder[i],"waiti"));
+  }
+  body.innerHTML = groups.filter(g=>g.items.length).map(g=>{
+    const trs = g.items.map(r=>{
+      const cls = r.delta>0?"pos":r.delta<0?"neg":"";
+      return `<tr><td>${r.scene}</td><td>${r.fromName}<div class="note">${fmt(r.fromMa)}</div></td><td>${r.toName}<div class="note">${fmt(r.toMa)}</div></td><td class="ma"><span class="delta ${cls}">${fmtDelta(r.delta)}</span></td></tr>`;
+    }).join("");
+    return `<div class="stats-group"><h3>${g.title}</h3><p class="lede">${g.lede}</p>
+      <div class="scroll" style="max-height:none"><table><thead><tr><th>场景</th><th>从</th><th>到</th><th class="ma">Δ</th></tr></thead><tbody>${trs}</tbody></table></div></div>`;
+  }).join("") || '<p class="note">没有可对齐的差分。</p>';
+}
+
+function setTab(tab){
+  document.getElementById("tabTable").hidden = tab!=="table";
+  document.getElementById("tabDiff").hidden = tab!=="diff";
+  document.getElementById("tabWave").hidden = tab!=="wave";
+  document.querySelectorAll("#dataTabs button").forEach(b=>b.classList.toggle("on", b.dataset.tab===tab));
+  if(tab==="diff") renderDiff();
+  if(tab==="wave") renderWave();
+}
+function render(){
+  renderChart();
+  renderTable();
+  renderDiff();
+  renderStats();
+  if(!document.getElementById("tabWave").hidden) renderWave();
+}
+function applyTheme(theme){
+  document.documentElement.setAttribute("data-theme", theme);
+  localStorage.setItem("esp-power-theme", theme);
+  document.getElementById("themeBtn").textContent = theme==="dark" ? "切换浅色" : "切换深色";
+  renderChart();
+}
+function loadDataset(id){
+  currentId = id;
+  const ds = currentDataset();
+  rows = (ds.rows || []).map(r=>({...r}));
+  selected.length = 0;
+  focusId = "";
+  document.getElementById("pageTitle").textContent = PACK.title || "ESP32 Power Statistics";
+  document.title = document.getElementById("pageTitle").textContent;
+  chartCtl.mhz = tableCtl.mhz = "all";
+  chartCtl.mode = tableCtl.mode = "all";
+  chartCtl.cores = tableCtl.cores = "all";
+  buildFilters("chartFilters", chartCtl, renderChart);
+  buildFilters("tableFilters", tableCtl, ()=>{ renderTable(); renderDiff(); });
+  render();
+}
+
+document.getElementById("themeBtn").addEventListener("click", ()=>{
+  const cur = document.documentElement.getAttribute("data-theme");
+  applyTheme(cur==="dark" ? "light" : "dark");
+});
+document.getElementById("sortSeg").addEventListener("click", ev=>{
+  const btn = ev.target.closest("button[data-sort]");
+  if(!btn) return;
+  chartCtl.sort = btn.dataset.sort;
+  renderChart();
+});
+document.getElementById("scaleLinear").addEventListener("click", ()=>{ chartCtl.scale="linear"; renderChart(); });
+document.getElementById("scaleLog").addEventListener("click", ()=>{ chartCtl.scale="log"; renderChart(); });
+document.getElementById("dataTabs").addEventListener("click", ev=>{
+  const btn = ev.target.closest("button[data-tab]");
+  if(btn) setTab(btn.dataset.tab);
+});
+document.getElementById("diffClear").addEventListener("click", ()=>{ selected.length=0; renderTable(); renderDiff(); });
+window.addEventListener("resize", ()=>renderChart());
+
+const sel = document.getElementById("datasetSelect");
+sel.innerHTML = DATASETS.map(d=>`<option value="${esc(d.id)}">${esc(d.label)}</option>`).join("");
+sel.addEventListener("change", ()=>loadDataset(sel.value));
+const saved = localStorage.getItem("esp-power-theme");
+if(saved==="dark"){
+  document.documentElement.setAttribute("data-theme","dark");
+  document.getElementById("themeBtn").textContent = "切换浅色";
+}
+if(DATASETS.length) loadDataset(DATASETS[0].id);
+</script>
+</body>
+</html>

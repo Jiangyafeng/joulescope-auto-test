@@ -1,0 +1,81 @@
+session_name: ESP32_Freq_Sweep_Example
+firmware_version: v1.0.0_freq_sweep
+rounds: 1
+inter_round_delay_s: 1.0
+output_dir: results
+use_mock_device: false
+device_serial_filter: ""
+
+sampling:
+  mode: stream
+  sample_rate: 100000
+  downsample_hz: 1000
+  stats_rate_hz: 10.0
+  current_range: auto
+  voltage_range: 15 V
+  sensor_power_on: true
+  save_jls: true
+
+serial:
+  enabled: true
+  port: AUTO
+  baudrate: 115200
+  bytesize: 8
+  stopbits: 1.0
+  parity: N
+  reset_before_round: false
+  boot_wait_s: 2.0
+  line_ending: "\r\n"
+
+stages:
+  - name: 40MHz_Idle
+    description: 40 MHz CPU 空闲阶段
+    uart_cmd: "freq 40; core all wait"
+    start_trigger: immediate
+    start_uart_regex: ""
+    start_timeout_s: 5.0
+    settle_time_s: 0.5
+    duration_s: 3.0
+    stop_trigger: duration
+    stop_uart_regex: ""
+    expected_avg_mA: null
+    tolerance_pct: 20.0
+
+  - name: 80MHz_Idle
+    description: 80 MHz CPU 空闲阶段
+    uart_cmd: "freq 80; core all wait"
+    start_trigger: immediate
+    start_uart_regex: ""
+    start_timeout_s: 5.0
+    settle_time_s: 0.5
+    duration_s: 3.0
+    stop_trigger: duration
+    stop_uart_regex: ""
+    expected_avg_mA: null
+    tolerance_pct: 20.0
+
+  - name: 160MHz_Idle
+    description: 160 MHz CPU 空闲阶段
+    uart_cmd: "freq 160; core all wait"
+    start_trigger: immediate
+    start_uart_regex: ""
+    start_timeout_s: 5.0
+    settle_time_s: 0.5
+    duration_s: 3.0
+    stop_trigger: duration
+    stop_uart_regex: ""
+    expected_avg_mA: null
+    tolerance_pct: 20.0
+
+  - name: 240MHz_Idle
+    description: 240 MHz CPU 空闲阶段
+    uart_cmd: "freq 240; core all wait"
+    start_trigger: immediate
+    start_uart_regex: ""
+    start_timeout_s: 5.0
+    settle_time_s: 0.5
+    duration_s: 3.0
+    stop_trigger: duration
+    stop_uart_regex: ""
+    expected_avg_mA: null
+    tolerance_pct: 20.0

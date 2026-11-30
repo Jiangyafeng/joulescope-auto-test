@@ -1,0 +1,22 @@
+# Joulescope JS220 官方驱动与高层接口 (Windows 64-bit Python 3.9+)
+joulescope>=1.1.15
+pyjoulescope_driver>=1.5.0
+pyjls>=0.9.5
+
+# 串口通信 (ESP32 DUT 控制与日志触发)
+pyserial>=3.5
+
+# 科学计算与数据处理
+numpy>=1.24.0
+pandas>=2.0.0
+
+# Excel 报表与图表绘制
+openpyxl>=3.1.2
+matplotlib>=3.7.0
+
+# 配置文件解析
+PyYAML>=6.0
+
+# 桌面可视化 GUI 与高性能实时波形图
+PySide6>=6.5.0
+pyqtgraph>=0.13.3
